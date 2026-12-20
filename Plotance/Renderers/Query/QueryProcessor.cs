@@ -554,42 +554,31 @@ public sealed class QueryProcessor : IDisposable
             return;
         }
 
-        try
+        using var command = _connection.CreateCommand();
+
+        foreach (var (key, value) in dbConfig)
         {
-            using var command = _connection.CreateCommand();
+            // DuckDB doesn't support prepared statements for SET.
+            // So we quote the key as an identifier and the value as a string.
+            var quotedKey = QuoteDuckDbIdentifier(key);
+            var quotedValue = QuoteDuckDbString(value.Value);
 
-            command.CommandText = "SELECT name FROM duckdb_settings()";
+            command.CommandText = $"SET {quotedKey} = {quotedValue}";
 
-            using var reader = command.ExecuteReader();
-            var validNames = new HashSet<string>();
-
-            while (reader.Read())
+            try
             {
-                validNames.Add(reader.GetString(0));
+                command.ExecuteNonQuery();
             }
-
-            foreach (var (key, value) in dbConfig)
+            catch (Exception e)
+                when (e is InvalidOperationException or DbException)
             {
-                if (validNames.Contains(key))
-                {
-                    // DuckDB doesn't support prepared statements for SET.
-                    // So we quote the value as a string.
-                    var quotedValue = QuoteDuckDbString(value.Value);
-
-                    command.CommandText = $"SET {key} = {quotedValue}";
-                    command.ExecuteNonQuery();
-                }
+                throw new PlotanceException(
+                    value.Path,
+                    value.Line,
+                    $"Cannot set db_config option {key}: {e.Message}",
+                    e
+                );
             }
-        }
-        catch (Exception e)
-            when (e is InvalidOperationException or DbException)
-        {
-            throw new PlotanceException(
-                dbConfig.Path,
-                dbConfig.Line,
-                "Cannot set options.",
-                e
-            );
         }
     }
 
