@@ -101,6 +101,8 @@ public sealed class QueryProcessorTests : IDisposable
     // ArgumentOutOfRangeException: the year 10000 cannot be converted to
     // DateOnly.
     [InlineData("DATE '10000-01-01'")]
+    // OverflowException: the value exceeds the range of System.Decimal.
+    [InlineData("99999999999999999999999999999999999999::DECIMAL(38,0)")]
     // InvalidCastException: lists of value types cannot contain NULL.
     [InlineData("[1, 2, NULL]")]
     // ArgumentException: union types are not supported.

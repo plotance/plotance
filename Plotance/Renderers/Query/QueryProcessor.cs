@@ -674,15 +674,17 @@ public sealed class QueryProcessor : IDisposable
             return results;
         }
         // DuckDB.NET throws ArgumentException (including
-        // ArgumentOutOfRangeException) or InvalidCastException for types and
-        // values it cannot read, such as infinite dates, intervals with
-        // months, lists containing NULL, and unsupported types.
+        // ArgumentOutOfRangeException), InvalidCastException, or
+        // OverflowException for types and values it cannot read, such as dates
+        // out of the range of DateOnly, lists containing NULL, decimals out of
+        // the range of System.Decimal, and unsupported types.
         catch (Exception e)
             when (
                 e is InvalidOperationException
                     or DbException
                     or ArgumentException
                     or InvalidCastException
+                    or OverflowException
             )
         {
             throw new PlotanceException(
@@ -708,6 +710,9 @@ public sealed class QueryProcessor : IDisposable
     /// </exception>
     /// <exception cref="InvalidCastException">
     /// Thrown if a value in the results cannot be read.
+    /// </exception>
+    /// <exception cref="OverflowException">
+    /// Thrown if a value in the results is out of the range of the .NET type.
     /// </exception>
     private IEnumerable<QueryResultSet> ExecuteQueries(string query)
     {
