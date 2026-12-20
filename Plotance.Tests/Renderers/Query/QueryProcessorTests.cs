@@ -89,12 +89,12 @@ public sealed class QueryProcessorTests : IDisposable
     /// <summary>
     /// Values that DuckDB.NET cannot read cause an error with the location of
     /// the query instead of a crash. The comments show the exceptions thrown
-    /// by DuckDB.NET 1.4.1; other versions may throw other exceptions.
+    /// by DuckDB.NET 2.0.1; other versions may throw other exceptions.
     /// </summary>
     /// <param name="expression">The SQL expression to select.</param>
     [Theory]
-    // ArgumentOutOfRangeException: infinite dates cannot be converted to
-    // DateOnly.
+    // InvalidOperationException: infinite dates cannot be converted to
+    // DateOnly. DuckDB.NET 1.4.1 threw ArgumentOutOfRangeException.
     [InlineData("'infinity'::DATE")]
     // ArgumentOutOfRangeException: intervals with months cannot be converted
     // to TimeSpan.
@@ -103,6 +103,10 @@ public sealed class QueryProcessorTests : IDisposable
     [InlineData("[1, 2, NULL]")]
     // ArgumentException: union types are not supported.
     [InlineData("union_value(num := 2)::UNION(num INTEGER, str VARCHAR)")]
+    // ArgumentException: variant types are not supported.
+    [InlineData("42::VARIANT")]
+    // ArgumentException: geometry types are not supported.
+    [InlineData("'POINT(1 2)'::GEOMETRY")]
     public void Process_WithUnreadableValue_ThrowsWithLocation(
         string expression
     )

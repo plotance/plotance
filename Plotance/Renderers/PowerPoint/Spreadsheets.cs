@@ -241,6 +241,8 @@ public static class Spreadsheets
                 || t == typeof(UInt32)
                 || t == typeof(Int64)
                 || t == typeof(UInt64)
+                || t == typeof(Int128)
+                || t == typeof(UInt128)
                 || t == typeof(BigInteger)
                 || t == typeof(TimeOnly)
                 || t == typeof(DateTime)

@@ -32,6 +32,8 @@ public abstract class ChartRenderer
         typeof(UInt32),
         typeof(Int64),
         typeof(UInt64),
+        typeof(Int128),
+        typeof(UInt128),
         typeof(BigInteger)
     ];
 
