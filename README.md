@@ -16,7 +16,7 @@ x_axis_major_unit: 7 days
 legend_position: none
 query: |
   SELECT
-    date_trunc('day', timestamp) AS date,
+    date_trunc('day', timestamp)::DATE AS date,
     COUNT(*) AS count
   FROM
     read_csv(
