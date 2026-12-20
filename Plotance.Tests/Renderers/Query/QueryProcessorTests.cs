@@ -118,4 +118,56 @@ public sealed class QueryProcessorTests : IDisposable
         Assert.Equal(3, exception.Line);
         Assert.StartsWith("Cannot execute query:", exception.Message);
     }
+
+    [Fact]
+    public void Process_WithParametersAfterFirstQuery_SetsVariables()
+    {
+        var result = _runner.Process("""
+            ```plotance
+            format: table
+            query: SELECT 1 AS setup
+            ```
+
+            ```plotance
+            parameters:
+              - name: year
+                default: "2025"
+            format: table
+            query: SELECT getvariable('year') AS year
+            ```
+            """);
+
+        var resultSets = PlotanceRunner.QueryResults(result);
+
+        Assert.Equal(2, resultSets.Count);
+        Assert.Equal("2025", Assert.Single(Assert.Single(resultSets[1].Rows)));
+    }
+
+    /// <summary>
+    /// A parameter that cannot be set as a DuckDB variable causes an error
+    /// with the location instead of a crash. DuckDB receives the statement as
+    /// a null-terminated string, so a parameter name containing NUL makes the
+    /// SET VARIABLE statement invalid.
+    /// </summary>
+    [Fact]
+    public void Process_WithInvalidParameterAfterFirstQuery_ThrowsWithLocation()
+    {
+        var exception = _runner.ProcessExpectingError("""
+            ```plotance
+            format: table
+            query: SELECT 1 AS setup
+            ```
+
+            ```plotance
+            parameters:
+              - name: "a\0b"
+                default: "1"
+            ```
+            """);
+
+        Assert.Equal(PlotanceRunner.FileName, exception.Path);
+        // The line of the value of the parameters option.
+        Assert.Equal(8, exception.Line);
+        Assert.StartsWith("Cannot set parameters:", exception.Message);
+    }
 }

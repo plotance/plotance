@@ -412,12 +412,12 @@ public sealed class QueryProcessor : IDisposable
                 }
             }
             catch (Exception e)
-                when (e is IOException or UnauthorizedAccessException)
+                when (e is InvalidOperationException or DbException)
             {
                 throw new PlotanceException(
                     config.Parameters.Path,
                     config.Parameters.Line,
-                    "Cannot set options.",
+                    $"Cannot set parameters: {e.Message}",
                     e
                 );
             }
