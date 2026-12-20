@@ -654,7 +654,24 @@ public sealed class QueryProcessor : IDisposable
     {
         try
         {
-            return ExecuteQueries(query.Value).ToList();
+            var results = ExecuteQueries(query.Value).ToList();
+
+            if (
+                results.Any(
+                    result => result.Columns.Any(
+                        column => column.TypeName == TimestampTzTypeName
+                    )
+                )
+            )
+            {
+                var timeZone = GetTimeZone();
+
+                results = results
+                    .Select(result => result with { TimeZone = timeZone })
+                    .ToList();
+            }
+
+            return results;
         }
         // DuckDB.NET throws ArgumentException (including
         // ArgumentOutOfRangeException) or InvalidCastException for types and
@@ -704,6 +721,33 @@ public sealed class QueryProcessor : IDisposable
         {
             yield return QueryResultSet.FromDataReader(reader);
         } while (reader.NextResult());
+    }
+
+    /// <summary>
+    /// The name of the DuckDB type of TIMESTAMP WITH TIME ZONE columns
+    /// returned by <see cref="DbDataReader.GetDataTypeName"/>.
+    /// </summary>
+    private const string TimestampTzTypeName = "TimestampTz";
+
+    /// <summary>Returns the time zone of the DuckDB session.</summary>
+    /// <returns>
+    /// The name of the time zone, or null if it cannot be retrieved.
+    /// </returns>
+    private string? GetTimeZone()
+    {
+        try
+        {
+            using var command = _connection!.CreateCommand();
+
+            command.CommandText = "SELECT current_setting('TimeZone')";
+
+            return command.ExecuteScalar() as string;
+        }
+        catch (Exception e)
+            when (e is InvalidOperationException or DbException)
+        {
+            return null;
+        }
     }
 
     /// <summary>Releases all resources used by the QueryProcessor.</summary>

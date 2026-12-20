@@ -96,9 +96,11 @@ public sealed class QueryProcessorTests : IDisposable
     // InvalidOperationException: infinite dates cannot be converted to
     // DateOnly. DuckDB.NET 1.4.1 threw ArgumentOutOfRangeException.
     [InlineData("'infinity'::DATE")]
-    // ArgumentOutOfRangeException: intervals with months cannot be converted
-    // to TimeSpan.
-    [InlineData("INTERVAL '1 month'")]
+    // ArgumentOutOfRangeException: 24:00:00 cannot be converted to TimeOnly.
+    [InlineData("TIME '24:00:00'")]
+    // ArgumentOutOfRangeException: the year 10000 cannot be converted to
+    // DateOnly.
+    [InlineData("DATE '10000-01-01'")]
     // InvalidCastException: lists of value types cannot contain NULL.
     [InlineData("[1, 2, NULL]")]
     // ArgumentException: union types are not supported.

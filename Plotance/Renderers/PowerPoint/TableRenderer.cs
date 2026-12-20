@@ -239,7 +239,11 @@ public static class TableRenderer
                     tuple.First.Count,
                     rowIndex + 1, // +1 for header row
                     columnIndex,
-                    value
+                    ValueFormatter.Format(
+                        value,
+                        queryResult.Columns[columnIndex],
+                        queryResult.TimeZone
+                    )
                 )
             )
         )
@@ -255,7 +259,7 @@ public static class TableRenderer
     /// <param name="columnCount">The number of columns in the table.</param>
     /// <param name="rowIndex">The index of the row.</param>
     /// <param name="columnIndex">The index of the column.</param>
-    /// <param name="value">The value of the cell.</param>
+    /// <param name="text">The text of the cell.</param>
     /// <returns>The cell element.</returns>
     /// <exception cref="PlotanceException">
     /// Thrown when the table style is invalid.
@@ -267,7 +271,7 @@ public static class TableRenderer
         int columnCount,
         int rowIndex,
         int columnIndex,
-        object value
+        string text
     )
     {
         var cellPosition = new CellPosition(
@@ -305,7 +309,7 @@ public static class TableRenderer
             new D.TextBody([
                 new D.BodyProperties(new D.NoAutoFit()),
                 paragraphStyles.ToListStyle(),
-                .. (value.ToString() ?? "").Split("\n").Select(
+                .. text.Split("\n").Select(
                     line => new D.Paragraph(
                         new D.ParagraphProperties(new D.NoBullet())
                         {

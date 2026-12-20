@@ -290,7 +290,10 @@ public static class Spreadsheets
             Boolean boolean
                 => boolean ? "1" : "0",
 
-            _ => Convert.ToString(obj, CultureInfo.InvariantCulture) ?? ""
+            _ when ChartRenderer.NumericTypes.Contains(obj.GetType())
+                => Convert.ToString(obj, CultureInfo.InvariantCulture) ?? "",
+
+            _ => ValueFormatter.Format(obj)
         };
 
     /// <summary>
