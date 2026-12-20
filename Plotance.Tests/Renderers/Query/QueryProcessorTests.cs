@@ -85,4 +85,37 @@ public sealed class QueryProcessorTests : IDisposable
             PlotanceRunner.TableCells(slide)
         );
     }
+
+    /// <summary>
+    /// Values that DuckDB.NET cannot read cause an error with the location of
+    /// the query instead of a crash. The comments show the exceptions thrown
+    /// by DuckDB.NET 1.4.1; other versions may throw other exceptions.
+    /// </summary>
+    /// <param name="expression">The SQL expression to select.</param>
+    [Theory]
+    // ArgumentOutOfRangeException: infinite dates cannot be converted to
+    // DateOnly.
+    [InlineData("'infinity'::DATE")]
+    // ArgumentOutOfRangeException: intervals with months cannot be converted
+    // to TimeSpan.
+    [InlineData("INTERVAL '1 month'")]
+    // InvalidCastException: lists of value types cannot contain NULL.
+    [InlineData("[1, 2, NULL]")]
+    // ArgumentException: union types are not supported.
+    [InlineData("union_value(num := 2)::UNION(num INTEGER, str VARCHAR)")]
+    public void Process_WithUnreadableValue_ThrowsWithLocation(
+        string expression
+    )
+    {
+        var exception = _runner.ProcessExpectingError($$"""
+            ```plotance
+            format: table
+            query: SELECT {{expression}} AS v
+            ```
+            """);
+
+        Assert.Equal(PlotanceRunner.FileName, exception.Path);
+        Assert.Equal(3, exception.Line);
+        Assert.StartsWith("Cannot execute query:", exception.Message);
+    }
 }
