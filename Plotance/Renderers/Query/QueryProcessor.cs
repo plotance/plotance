@@ -466,7 +466,20 @@ public sealed class QueryProcessor : IDisposable
 
         foreach (var (key, value) in dbConfig)
         {
-            builder[key] = value;
+            try
+            {
+                builder[key] = value.Value;
+            }
+            catch (Exception e)
+                when (e is InvalidOperationException or ArgumentException)
+            {
+                throw new PlotanceException(
+                    value.Path,
+                    value.Line,
+                    $"Invalid db_config option {key}: {e.Message}",
+                    e
+                );
+            }
         }
 
         if (_connection != null)
@@ -487,7 +500,7 @@ public sealed class QueryProcessor : IDisposable
             throw new PlotanceException(
                 config.DataSource?.Path ?? config.DbConfig?.Path,
                 config.DataSource?.Line ?? config.DbConfig?.Line,
-                "Cannot open and initialize connection.",
+                $"Cannot open and initialize connection: {e.Message}",
                 e
             );
         }
@@ -607,7 +620,7 @@ public sealed class QueryProcessor : IDisposable
                 throw new PlotanceException(
                     config.QueryFile?.Path ?? config.Query?.Path,
                     config.QueryFile?.Line ?? config.Query?.Line,
-                    "Cannot open and initialize connection.",
+                    $"Cannot open and initialize connection: {e.Message}",
                     e
                 );
             }
