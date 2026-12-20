@@ -188,11 +188,11 @@ public record ImplicitSection(
             blockGroupIndex++;
         }
 
-        bool IsInvisibleBlock(Block block)
+        bool IsInvisibleBlock(Block block, Configuration mergedConfig)
         {
             if (block.GetData("query_results") != null)
             {
-                return accumulatedConfig.ChartOptions.Format?.Value == "none";
+                return mergedConfig.ChartOptions.Format?.Value == "none";
             }
 
             if (block.GetData("plotter_config") is Configuration)
@@ -245,25 +245,17 @@ public record ImplicitSection(
 
         /// <summary>
         /// Accumulates the plotter configuration from the current block. If the
-        /// current block is to be rendered as a chart, the configuration is
-        /// accumulated only temporarily, that is, a temporary copy of the
-        /// accumulated configuration is created and merged with the given
-        /// configuration.
+        /// current block has queries, the configuration is accumulated only
+        /// temporarily, that is, a temporary copy of the accumulated
+        /// configuration is created and merged with the given configuration.
+        /// This applies to blocks with <c>format: none</c> too.
         /// </summary>
         /// <param name="config">
         /// The plotter configuration to accumulate.</param>
         /// <returns>The accumulated plotter configuration.</returns>
         Configuration AccumulateConfig(Configuration config)
         {
-            var format = (
-                config.ChartOptions?.Format
-                    ?? accumulatedConfig.ChartOptions?.Format
-            )?.Value;
-
-            if (
-                (config.Query == null && config.QueryFile == null)
-                    || format == "none"
-            )
+            if (config.Query == null && config.QueryFile == null)
             {
                 accumulatedConfig.Update(config);
 
@@ -345,7 +337,7 @@ public record ImplicitSection(
                 mergedConfig = accumulatedConfig;
             }
 
-            if (!IsInvisibleBlock(block))
+            if (!IsInvisibleBlock(block, mergedConfig))
             {
                 if (blockGroupIndex == 0 && blockIndex == 0)
                 {
