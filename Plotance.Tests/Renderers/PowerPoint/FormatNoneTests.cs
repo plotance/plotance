@@ -37,7 +37,7 @@ public sealed class FormatNoneTests : IDisposable
     private static IReadOnlyList<(long X, long Y, long Width, long Height)>
         Frames(SlidePart slidePart)
         => slidePart
-            .Slide
+            .Slide!
             .Descendants<P.GraphicFrame>()
             .Select(frame => frame.Transform!)
             .Select(

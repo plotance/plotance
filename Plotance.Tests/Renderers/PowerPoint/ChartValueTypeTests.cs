@@ -52,7 +52,9 @@ public sealed class ChartValueTypeTests : IDisposable
             """);
 
         var slide = Assert.Single(PlotanceRunner.Slides(document));
-        var chartSpace = Assert.Single(PlotanceRunner.Charts(slide)).ChartSpace;
+        var chartSpace = Assert
+            .Single(PlotanceRunner.Charts(slide))
+            .ChartSpace!;
         var values = Assert.Single(chartSpace.Descendants<C.Values>());
 
         Assert.NotNull(values.GetFirstChild<C.NumberReference>());
@@ -91,7 +93,9 @@ public sealed class ChartValueTypeTests : IDisposable
             """);
 
         var slide = Assert.Single(PlotanceRunner.Slides(document));
-        var chartSpace = Assert.Single(PlotanceRunner.Charts(slide)).ChartSpace;
+        var chartSpace = Assert
+            .Single(PlotanceRunner.Charts(slide))
+            .ChartSpace!;
         var xValues = Assert.Single(chartSpace.Descendants<C.XValues>());
         var yValues = Assert.Single(chartSpace.Descendants<C.YValues>());
 

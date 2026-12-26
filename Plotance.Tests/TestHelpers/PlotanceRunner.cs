@@ -141,7 +141,7 @@ public sealed class PlotanceRunner : IDisposable
         var presentationPart = document.PresentationPart
             ?? throw new InvalidOperationException("No presentation part.");
         var slideIds = presentationPart
-            .Presentation
+            .Presentation!
             .SlideIdList?
             .Elements<P.SlideId>()
             ?? [];
@@ -158,7 +158,7 @@ public sealed class PlotanceRunner : IDisposable
     /// <summary>Returns the texts of the text runs in a slide.</summary>
     public static IReadOnlyList<string> Texts(SlidePart slidePart)
         => slidePart
-            .Slide
+            .Slide!
             .Descendants<D.Text>()
             .Select(text => text.Text)
             .ToList();
@@ -170,7 +170,7 @@ public sealed class PlotanceRunner : IDisposable
         SlidePart slidePart
     )
         => slidePart
-            .Slide
+            .Slide!
             .Descendants<D.TableRow>()
             .Select(
                 row => (IReadOnlyList<string>)row

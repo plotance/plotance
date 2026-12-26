@@ -74,6 +74,9 @@ public static class Paragraphs
 
         switch (block)
         {
+            case LinkReferenceDefinition:
+                return [];
+
             case LeafBlock { Inline: ContainerInline inline }:
                 return [
                     new D.Paragraph([
@@ -248,7 +251,7 @@ public static class Paragraphs
 
         var children = listItemBlock.Where(IsVisibleChild).ToList();
 
-        if (listItemBlock.Count == 0)
+        if (listItemBlock.All(child => child is LinkReferenceDefinition))
         {
             return [new D.Paragraph()];
         }
